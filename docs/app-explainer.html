@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairdeal app explainer</title>
+<meta name="claude:search" content="A one-page explainer of the Fairdeal B2B wholesale grocery app demo, covering the product view, the data view and the technical view. It shows the personalised home feed as a flow diagram, the three user types, the key user journeys, the static data files, the app state, and the code folder structure. Reads like an engineering onboarding page or architecture overview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#06142f);
+  --ink:light-dark(#0b1526,#e9f0ff);
+  --mute:light-dark(#5a6780,#9fb0cf);
+  --line:light-dark(#e3e9f3,#1d3160);
+  --panel:light-dark(#f3f7fe,#0b1d42);
+  --blue:#0E6EFC;
+  --blue-deep:light-dark(#0849C4,#0E6EFC);
+  --soft:light-dark(#e8f1ff,#0f2a5e);
+  --saffron:#FFB020;
+  --saffron-ink:light-dark(#8a5600,#ffcf70);
+  --mint:light-dark(#0f8a5f,#4fe0a8);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,ui-rounded,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:900;letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:20px;font-weight:800;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+code{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lede{color:var(--mute);font-size:17px}
+.scroll{overflow-x:auto}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#1C7DFF,#0E6EFC 45%,#0743B0);color:#fff}
+.hero .lede{color:rgba(255,255,255,.82)}
+.hero-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.mark{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:22px 0 28px}
+.facts b{display:block;font:900 30px/1 Nunito,ui-rounded,sans-serif}
+.facts span{font-size:14px;color:rgba(255,255,255,.8)}
+.flow{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:clamp(12px,2vw,24px)}
+.flow svg{display:block;width:100%;min-width:760px;height:auto;color:#fff}
+.flow figcaption{margin-top:12px;font-size:14px;color:rgba(255,255,255,.85)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;padding:10px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--soft);outline:none}
+@media(max-width:900px){nav{position:static}}
+
+.view{font:800 14px/1 Inter,sans-serif;color:var(--blue-deep);margin-bottom:10px}
+.alt{background:var(--panel)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:24px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px;margin-top:24px;align-items:start}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:20px}
+.alt .card{background:var(--bg)}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 15px Nunito,sans-serif;flex:none}
+.who small{display:block;color:var(--mute);font-size:13px}
+.order{margin:10px 0 0;padding:0;list-style:none;counter-reset:n}
+.order li{counter-increment:n;display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.order li::before{content:counter(n);flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--blue-deep);font:700 12px/22px Inter,sans-serif;text-align:center}
+.dots li::before{content:'';width:8px;height:8px;margin:8px 7px 0;background:var(--blue)}
+.order li.top::before{background:var(--saffron);color:#3a2600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:6px;background:var(--soft);color:var(--blue-deep)}
+
+/* journeys */
+.journey{margin-top:22px}
+.journey h3{margin-bottom:10px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:500}
+.step em{display:block;font-style:normal;font-size:13px;color:var(--mute);font-weight:400}
+.arr{color:var(--blue);font-weight:800}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+
+.rules{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.rules li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.rules b.n{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 15px Nunito,sans-serif}
+.rules p{margin:2px 0 0;color:var(--mute);font-size:15px}
+
+pre{margin:0;background:light-dark(#0b1526,#030b1d);color:#dfe8ff;border-radius:18px;padding:20px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+pre .c{color:#7fa6ff}
+pre .d{color:#ffcf70}
+.copyrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.stack-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600}
+.state svg{display:block;width:100%;min-width:620px;height:auto;color:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.mock{border-left:4px solid var(--saffron);padding:12px 16px;background:light-dark(#fff8e8,#2a2108);border-radius:0 12px 12px 0;margin-top:20px}
+.mock p{margin:0;font-size:15px}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26"><path d="M17.5 3.5a5 5 0 0 1 0 10h-3v-5a5 5 0 0 1 3-5zM8.5 22.5a5 5 0 0 1 0-10h3v5a5 5 0 0 1-3 5z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+      </div>
+      <strong style="font:800 18px Nunito,ui-rounded,sans-serif">Fairdeal · B2B wholesale app demo</strong>
+    </div>
+    <h1>Every store sees its own home, built from static data on the phone</h1>
+    <p class="lede" style="margin-top:14px">A React Native (Expo) demo for kirana stores and tea stalls. There is no backend: the data lives in files, a small engine orders the home sections per user and location, and two in-memory stores hold the session and the cart.</p>
+    <div class="facts">
+      <div><b>3</b><span>user types</span></div>
+      <div><b>3</b><span>delivery locations</span></div>
+      <div><b>21</b><span>home section types</span></div>
+      <div><b>46</b><span>products, 9 categories</span></div>
+      <div><b>11</b><span>screens and sheets</span></div>
+    </div>
+
+    <figure class="flow" style="margin:0">
+      <div class="scroll">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Static data files and the session store feed buildHomeFeed, which returns an ordered list of sections that the registry renders on the Home screen. The cart store also feeds the engine and the cart bar.">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g font-family="Inter,sans-serif" fill="currentColor">
+          <!-- static data -->
+          <text x="20" y="22" font-size="12" opacity=".8">STATIC DATA · src/data</text>
+          <g fill="none" stroke="currentColor" stroke-opacity=".55">
+            <rect x="20" y="34" width="170" height="40" rx="10"/>
+            <rect x="20" y="84" width="170" height="40" rx="10"/>
+            <rect x="20" y="134" width="170" height="40" rx="10"/>
+            <rect x="20" y="184" width="170" height="40" rx="10"/>
+          </g>
+          <text x="105" y="59" font-size="13" text-anchor="middle">personas.ts</text>
+          <text x="105" y="109" font-size="13" text-anchor="middle">locations.ts</text>
+          <text x="105" y="159" font-size="13" text-anchor="middle">homeLayouts.ts</text>
+          <text x="105" y="209" font-size="13" text-anchor="middle">products + catalog</text>
+
+          <!-- stores -->
+          <text x="255" y="22" font-size="12" opacity=".8">APP STATE · src/store</text>
+          <rect x="255" y="60" width="170" height="54" rx="12" fill="rgba(255,255,255,.14)" stroke="currentColor" stroke-opacity=".55"/>
+          <text x="340" y="83" font-size="13" text-anchor="middle" font-weight="600">Session store</text>
+          <text x="340" y="101" font-size="11.5" text-anchor="middle" opacity=".8">who + where</text>
+          <rect x="255" y="190" width="170" height="54" rx="12" fill="rgba(255,255,255,.14)" stroke="currentColor" stroke-opacity=".55"/>
+          <text x="340" y="213" font-size="13" text-anchor="middle" font-weight="600">Cart store</text>
+          <text x="340" y="231" font-size="11.5" text-anchor="middle" opacity=".8">product → qty</text>
+
+          <!-- engine -->
+          <rect x="500" y="100" width="190" height="82" rx="16" fill="#FFB020" stroke="none"/>
+          <text x="595" y="133" font-size="14.5" text-anchor="middle" font-weight="700" fill="#2b1c00">buildHomeFeed()</text>
+          <text x="595" y="153" font-size="11.5" text-anchor="middle" fill="#2b1c00">src/personalization</text>
+          <text x="595" y="169" font-size="11.5" text-anchor="middle" fill="#2b1c00">add · filter · boost · sort</text>
+
+          <!-- output -->
+          <rect x="760" y="100" width="100" height="82" rx="14" fill="rgba(255,255,255,.14)" stroke="currentColor" stroke-opacity=".55"/>
+          <text x="810" y="134" font-size="12.5" text-anchor="middle" font-weight="600">Ordered</text>
+          <text x="810" y="151" font-size="12.5" text-anchor="middle" font-weight="600">sections</text>
+          <rect x="880" y="88" width="100" height="106" rx="18" fill="#fff" stroke="none"/>
+          <rect x="892" y="104" width="76" height="14" rx="4" fill="#0E6EFC"/>
+          <rect x="892" y="124" width="76" height="22" rx="5" fill="#dceaff"/>
+          <rect x="892" y="152" width="76" height="14" rx="4" fill="#dceaff"/>
+          <rect x="892" y="172" width="50" height="10" rx="3" fill="#dceaff"/>
+          <text x="930" y="216" font-size="13" text-anchor="middle" font-weight="600">Home screen</text>
+
+          <!-- arrows -->
+          <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#a)">
+            <path d="M190 54 C225 54 225 80 253 82"/>
+            <path d="M190 104 C225 104 225 92 253 92"/>
+            <path d="M425 87 C470 87 470 125 498 128"/>
+            <path d="M190 154 C330 154 420 150 498 146"/>
+            <path d="M425 217 C470 217 470 168 498 164"/>
+            <path d="M690 141 L758 141"/>
+            <path d="M860 141 L878 141"/>
+            <path d="M190 204 C220 204 220 260 600 262 C860 262 930 250 930 232" stroke-dasharray="4 4"/>
+          </g>
+          <text x="440" y="74" font-size="11.5">persona, location</text>
+          <text x="300" y="146" font-size="11.5">layout for this user</text>
+          <text x="440" y="236" font-size="11.5">live cart</text>
+          <text x="694" y="132" font-size="11.5">list</text>
+          <text x="560" y="282" font-size="11.5">sections look up products and banners by id</text>
+          <text x="866" y="80" font-size="11.5">registry renders</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>The whole app in one picture: switch the user or location and the session changes, the engine re-runs, and the home re-orders itself.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#product">Product view</a>
+  <a href="#journeys">User journeys</a>
+  <a href="#data">Data view</a>
+  <a href="#tech">Technical view</a>
+  <a href="#folders">Folder structure</a>
+  <a href="#limits">What works</a>
+</div></nav>
+
+<main>
+<section class="band" id="product">
+  <div class="wrap">
+    <div class="view">Product view</div>
+    <h2>Three kinds of store, three different homes</h2>
+    <p class="lede">The home is personalised by who the user is first, then by where they are. New users are taught and onboarded; repeat users are sent straight back to their unfinished and regular orders.</p>
+    <div class="grid3" id="personas"></div>
+
+    <div class="grid2">
+      <div>
+        <h3>Location adds a local layer</h3>
+        <p class="note">Switching location changes the header (delivery time, address), adds one local "signal" section near the top, and swaps the "Trending near you" products. The rest of the order comes from the user type.</p>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Location</th><th>Delivery</th><th>Local section</th><th>Trending</th></tr></thead>
+          <tbody id="locs"></tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>Personalisation rules a PM can point to</h3>
+        <ul class="order dots">
+          <li class="top">Unfinished cart saved hours ago jumps above everything else.</li>
+          <li>The unfinished cart hides once the user has a live cart, so the cart bar takes over.</li>
+          <li>Sections only show if the user has the data: no "Order again" for a new store.</li>
+          <li>Smart Cart predicts the regular restock and adds it in one tap.</li>
+          <li>Category tabs (Winter, Shaadi, Snacks…) swap the home for a focused feed.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="journeys">
+  <div class="wrap">
+    <div class="view">Product view</div>
+    <h2>The main journeys, start to finish</h2>
+    <p class="lede">Every screen is reachable from Home in one or two taps. Tabs sit in a floating bar; product, cart and the user switcher open as sheets over the current screen.</p>
+    <div id="journeys-list"></div>
+  </div>
+</section>
+
+<section class="band" id="data">
+  <div class="wrap">
+    <div class="view">Data view</div>
+    <h2>Data lives in six files; the engine decides the order</h2>
+    <p class="lede">Everything a backend would normally send is a typed TypeScript file in <code>src/data</code>. Screens never read raw files for layout: they get a ready-ordered list of sections from one function.</p>
+    <div class="scroll" style="margin-top:20px"><table class="stack">
+      <thead><tr><th>File</th><th>What it holds</th><th>Would come from (real app)</th></tr></thead>
+      <tbody id="files"></tbody>
+    </table></div>
+
+    <div class="grid2">
+      <div>
+        <h3>How the home feed is built</h3>
+        <p class="note">One pure function, <code>buildHomeFeed(persona, location, cart, tab)</code>, runs every time any of those change.</p>
+        <ol class="rules" id="rules"></ol>
+      </div>
+      <div class="state">
+        <h3>App state: two tiny stores</h3>
+        <p class="note">Built on React's <code>useSyncExternalStore</code>; no Redux or Zustand. Nothing is saved to disk, so a relaunch starts fresh.</p>
+        <figure style="margin:16px 0 0">
+          <div class="scroll">
+          <svg viewBox="0 0 640 250" role="img" aria-label="The persona sheet writes to the session store; Home and the header read it. Add buttons write to the cart store; the cart bar, cart screen and home engine read it. Switching user clears the cart.">
+            <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+            <g font-family="Inter,sans-serif" fill="currentColor" font-size="12.5">
+              <g fill="none" stroke="currentColor" stroke-opacity=".35">
+                <rect x="10" y="30" width="150" height="44" rx="10"/>
+                <rect x="10" y="166" width="150" height="44" rx="10"/>
+                <rect x="470" y="14" width="160" height="38" rx="10"/>
+                <rect x="470" y="62" width="160" height="38" rx="10"/>
+                <rect x="470" y="140" width="160" height="38" rx="10"/>
+                <rect x="470" y="188" width="160" height="38" rx="10"/>
+              </g>
+              <rect x="245" y="26" width="150" height="52" rx="12" fill="#0E6EFC"/>
+              <rect x="245" y="162" width="150" height="52" rx="12" fill="#0E6EFC"/>
+              <text x="85" y="57" text-anchor="middle">Persona sheet</text>
+              <text x="85" y="193" text-anchor="middle">ADD / stepper</text>
+              <text x="320" y="49" text-anchor="middle" fill="#fff" font-weight="600">session</text>
+              <text x="320" y="66" text-anchor="middle" fill="#fff" font-size="11">personaId · locationId</text>
+              <text x="320" y="185" text-anchor="middle" fill="#fff" font-weight="600">cart</text>
+              <text x="320" y="202" text-anchor="middle" fill="#fff" font-size="11">lines: product + qty</text>
+              <text x="550" y="38" text-anchor="middle">Home feed</text>
+              <text x="550" y="86" text-anchor="middle">Header</text>
+              <text x="550" y="164" text-anchor="middle">Cart bar · Cart</text>
+              <text x="550" y="212" text-anchor="middle">Home feed</text>
+              <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#b)">
+                <path d="M160 52 L243 52"/>
+                <path d="M160 188 L243 188"/>
+                <path d="M395 46 L468 34"/>
+                <path d="M395 58 L468 80"/>
+                <path d="M395 182 L468 160"/>
+                <path d="M395 194 L468 206"/>
+                <path d="M320 80 L320 160" stroke-dasharray="4 4"/>
+              </g>
+              <text x="190" y="44">writes</text>
+              <text x="190" y="180">writes</text>
+              <text x="410" y="30">reads</text>
+              <text x="410" y="166">reads</text>
+              <text x="328" y="124" font-size="11.5">switching user clears the cart</text>
+            </g>
+          </svg>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="tech">
+  <div class="wrap">
+    <div class="view">Technical view</div>
+    <h2>Expo + React Native, feature folders, one design system</h2>
+    <p class="lede">Routes are thin files that re-export feature screens, so navigation and UI stay separate. Shared look and motion come from tokens, not per-screen values.</p>
+    <div class="stack-list" id="stack"></div>
+
+    <div class="grid2">
+      <div>
+        <h3>Navigation map</h3>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Route</th><th>Screen</th><th>Opens as</th></tr></thead>
+          <tbody id="routes"></tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>Design system in three files</h3>
+        <ul class="order dots">
+          <li><span><code>theme/colors.ts</code>: brand blue <b>#0E6EFC</b> from the logo, palettes, gradients, glows.</span></li>
+          <li><span><code>theme/index.ts</code>: spacing (16pt gutter, 28pt section gap, 16pt card padding), radius, type, shadows.</span></li>
+          <li><span><code>theme/motion.ts</code>: one calm motion style (fade-and-rise, expo-out easing, no bounce).</span></li>
+          <li><span>Shared parts in <code>components/ui</code>: Button, Card, Grid, Pill, SectionHeader, AddButton, Skeleton, PressableScale (with haptics).</span></li>
+        </ul>
+        <h3 style="margin-top:22px">How a section reaches the screen</h3>
+        <p class="note">Each section config is <code>{ key, type, priority, props }</code>. <code>sections/registry.tsx</code> maps <code>type</code> to a component, so adding a section is: one component, one line in the registry, one line in a layout.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="folders">
+  <div class="wrap">
+    <div class="view">Technical view</div>
+    <h2>Folder structure</h2>
+    <p class="lede">Grouped by feature, with shared building blocks underneath. Project root: <code>fairdeal-app/</code>.</p>
+    <div class="copyrow"><span class="note">Main folders, with what each one is for</span><button id="copy" type="button">Copy tree</button></div>
+<pre id="tree"><span class="d">src/</span>
+├─ <span class="d">app/</span>                    <span class="c"># routes only (Expo Router); thin files re-export screens</span>
+│  ├─ _layout.tsx          <span class="c"># root stack, sheets, animated splash on top</span>
+│  ├─ (tabs)/              <span class="c"># Home · Categories · Reorder · Orders + floating tab bar</span>
+│  ├─ category/[id].tsx    product/[id].tsx    cart.tsx    search.tsx    persona.tsx
+├─ <span class="d">features/</span>               <span class="c"># one folder per screen, owns its UI</span>
+│  ├─ home/
+│  │  ├─ HomeScreen.tsx     <span class="c"># feed list, skeleton, pull to refresh</span>
+│  │  ├─ components/        <span class="c"># collapsing header, skeleton</span>
+│  │  └─ sections/          <span class="c"># 21 section types + registry.tsx</span>
+│  ├─ categories/  product/  cart/  reorder/  orders/  search/  persona/
+├─ <span class="d">components/</span>             <span class="c"># shared across features</span>
+│  ├─ ui/                   <span class="c"># Button, Card/Grid, Pill, AddButton, Skeleton, Icon…</span>
+│  ├─ product/              <span class="c"># ProductCard, ProductRail</span>
+│  ├─ navigation/           <span class="c"># FloatingTabBar, CartBar, ScreenHeader</span>
+│  └─ splash/               <span class="c"># AnimatedSplash</span>
+├─ <span class="d">data/</span>                   <span class="c"># all static data (stands in for the backend)</span>
+├─ <span class="d">personalization/</span>        <span class="c"># buildHomeFeed: the ordering rules</span>
+├─ <span class="d">store/</span>                  <span class="c"># session + cart stores</span>
+├─ <span class="d">theme/</span>                  <span class="c"># colours, spacing, type, motion</span>
+├─ <span class="d">hooks/</span>                  <span class="c"># haptics, fake loading, countdown</span>
+├─ <span class="d">types/</span>                  <span class="c"># Product, Persona, SectionConfig…</span>
+└─ <span class="d">utils/</span>                  <span class="c"># rupee and per-unit formatting</span>
+<span class="d">assets/</span>  brand/ (logo, icon) · products/ (46 packshots)
+<span class="d">docs/</span>    product image list, this explainer</pre>
+  </div>
+</section>
+
+<section class="band alt" id="limits">
+  <div class="wrap">
+    <div class="view">Scope</div>
+    <h2>What works in the demo</h2>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card">
+        <h3>Real in the demo</h3>
+        <ul class="order dots">
+          <li>Personalised home per user type and location, recomputed live</li>
+          <li>Working cart: add, change quantity, bill, free-delivery progress</li>
+          <li>Place order, reorder past orders, Smart Cart one-tap add</li>
+          <li>Native transitions, haptics, skeleton loaders, animated splash</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mock"><p><b>Path to production:</b> replace <code>src/data</code> with API calls that return the same types, and move the ordering rules in <code>buildHomeFeed</code> to the server so layouts can change without an app release. The screens don't need to change.</p></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Fairdeal app demo · Expo SDK 58 · React Native 0.88 · iOS Simulator build. Store names, prices and orders shown are sample data.</div></footer>
+
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const personas = [
+    { name:'Sharma General Store', init:'RS', color:'#7C3AED', type:'New user', where:'Gurugram',
+      goal:'Learn the app and place a first order.',
+      top:['Welcome banners','₹300 first-order coupon','How Fairdeal works','Shop by category','Starter kits for new stores'] },
+    { name:'Gupta Kirana & Daily Needs', init:'AG', color:'#0E6EFC', type:'Repeat kirana (default)', where:'Noida',
+      goal:'Finish the unfinished order and restock fast.',
+      top:['Unfinished cart (5 products)','Smart Cart: Saturday restock','Offers carousel','Order again','Pay Later credit'] },
+    { name:'Verma Chai & Snacks Corner', init:'MV', color:'#B45309', type:'Repeat tea stall', where:'Delhi',
+      goal:'Repeat the daily chai and snack order.',
+      top:['Smart Cart: daily before 8 AM','Order again','Chai & winter banners','Unfinished cart','Pay Later credit'] },
+  ];
+  document.getElementById('personas').innerHTML = personas.map(p => `
+    <div class="card">
+      <div class="who"><div class="av" style="background:${p.color}">${esc(p.init)}</div>
+        <div><h3 style="margin:0">${esc(p.name)}</h3><small>${esc(p.type)} · starts in ${esc(p.where)}</small></div></div>
+      <p class="note" style="margin-bottom:6px">${esc(p.goal)}</p>
+      <span class="tag">Top of home</span>
+      <ol class="order">${p.top.map((t,i)=>`<li class="${i===0?'top':''}">${esc(t)}</li>`).join('')}</ol>
+    </div>`).join('');
+
+  const locs = [
+    ['Gurugram, Sector 45','45 min','Poor air quality: honey, chyawanprash, warm drinks','Red Bull, Coke, Nescafé, Lay\'s'],
+    ['Noida, Sector 62','38 min','Shaadi season: bulk cold drinks, namkeen','Thums Up, Bhujia, Bisleri, Kurkure'],
+    ['Delhi, Laxmi Nagar','52 min','Cold wave: chyawanprash, cold cream, coffee','Horlicks, Pond\'s, Bru, Parle-G'],
+  ];
+  document.getElementById('locs').innerHTML = locs.map(r => `<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+  const journeys = [
+    { t:'Restock and place an order', s:[['Splash','logo animation'],['Home','personalised feed'],['Smart Cart','add all in one tap'],['Cart bar','slides up'],['Cart','bill, free delivery bar'],['Place order','loader, then success'],['Orders','live tracking']] },
+    { t:'Resume an unfinished cart', s:[['Home','"You left 5 products"'],['Resume','lines added to cart'],['Cart','prices locked'],['Place order','']] },
+    { t:'Reorder a past order', s:[['Reorder tab','past orders'],['Reorder all','or add single items'],['Cart bar'],['Cart']] },
+    { t:'Browse and buy a product', s:[['Categories tab','grouped tiles'],['Category listing','left rail, sort, grid'],['Product','price slabs, perks'],['ADD','turns into a stepper']] },
+    { t:'Search', s:[['Search bar','rolling suggestions'],['Search','recent, trending, categories'],['Results','add from the list']] },
+    { t:'Demo: switch user or location', s:[['Avatar (top right)'],['Persona sheet','pick store and location'],['Home','skeleton, then a new feed']] },
+  ];
+  document.getElementById('journeys-list').innerHTML = journeys.map(j => `
+    <div class="journey"><h3>${esc(j.t)}</h3><div class="steps">
+      ${j.s.map((st,i)=>`${i?'<span class="arr" aria-hidden="true">→</span>':''}<div class="step">${esc(st[0])}${st[1]?`<em>${esc(st[1])}</em>`:''}</div>`).join('')}
+    </div></div>`).join('');
+
+  const files = [
+    ['personas.ts','The 3 stores: segment, default location, unfinished cart, Smart Cart, past orders, credit, tier','User profile + order history APIs'],
+    ['homeLayouts.ts','Section list with a priority for each user segment','Server-driven layout / CMS'],
+    ['locations.ts','Area, delivery time, local signal, trending products','Location + demand service'],
+    ['products.ts','46 products: price, MRP, pack, price slabs, margin, tags','Catalogue + pricing APIs'],
+    ['catalog.ts','Categories, top tabs, banners, brands, collections, starter kits','Merchandising CMS'],
+    ['images.ts','Bundled product and logo images','Image CDN'],
+  ];
+  document.getElementById('files').innerHTML = files.map((r,i) => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+  const rules = [
+    ['Start from the user\'s layout','Pick the section list for new, repeat kirana or repeat tea stall from homeLayouts.ts.'],
+    ['Add the local signal','If the location has a signal (air quality, wedding season, cold wave) insert that section near the top.'],
+    ['Drop what doesn\'t apply','Hide sections the user has no data for, and hide the unfinished cart once a live cart exists.'],
+    ['Boost hot intent','An unfinished cart saved hours ago jumps to the very top.'],
+    ['Sort by priority','Highest first. A category tab (Winter, Shaadi…) replaces the feed with that tab\'s focused list.'],
+  ];
+  document.getElementById('rules').innerHTML = rules.map((r,i) => `<li><b class="n">${i+1}</b><div><b>${esc(r[0])}</b><p>${esc(r[1])}</p></div></li>`).join('');
+
+  const stack = ['Expo SDK 58','React Native 0.88','React 19 + React Compiler','Expo Router (typed routes)','TypeScript','Reanimated 4','Gesture Handler','expo-haptics','expo-image','expo-blur','SF Symbols'];
+  document.getElementById('stack').innerHTML = stack.map(s=>`<span class="pill">${esc(s)}</span>`).join('');
+
+  const routes = [
+    ['/ (tabs)','Home · Categories · Reorder · Orders','Tabs, floating bar'],
+    ['/category/[id]','Category listing','Push'],
+    ['/product/[id]','Product detail','Modal'],
+    ['/cart','Cart and order placed','Modal'],
+    ['/search','Search','Fade'],
+    ['/persona','Switch user and location','Bottom sheet'],
+  ];
+  document.getElementById('routes').innerHTML = routes.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+  const btn = document.getElementById('copy');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('tree').innerText); btn.textContent = 'Copied'; }
+    catch { btn.textContent = 'Select and copy'; }
+    setTimeout(() => btn.textContent = 'Copy tree', 1800);
+  });
+}
+</script>
+</body>
+</html>

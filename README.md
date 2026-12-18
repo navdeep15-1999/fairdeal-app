@@ -1,56 +1,53 @@
-# Welcome to your Expo app 👋
+# Fairdeal — B2B wholesale app (UI prototype)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo SDK 58 · React Native 0.88 · Expo Router · Reanimated 4 · expo-haptics.
+UI/UX prototype: all data is static, there is no backend.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run
 
 ```bash
-npm run reset-project
+npm install
+npx expo run:ios     # first time: builds the native app into the simulator
+npx expo start       # afterwards: just start Metro and reopen the app
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+If CocoaPods fails with an encoding error, run with `LANG=en_US.UTF-8`.
 
-### Other setup steps
+## Personalized home
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Tap the avatar (or the store/location line) on Home to switch user and location.
 
-## Learn more
+| User | Home starts with |
+|---|---|
+| Sharma General Store (new) | Welcome banner → ₹300 coupon → How it works → Categories → Starter kits |
+| Gupta Kirana (repeat, weekly) | Resume unfinished cart → Saturday smart cart → Banners → Order again → Pay later |
+| Verma Chai Corner (repeat, daily) | Daily chai smart cart → Order again → Banners → Resume cart → Pay later |
 
-To learn more about developing your project with Expo, look at the following resources:
+Locations add their own section (Delhi cold wave, Gurugram poor AQI, Noida wedding season)
+and change the “Trending near you” products. The top tabs (Winter, Shaadi, Snacks…) recolour
+the header and swap in a focused feed.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Folder structure
 
-## Join the community
+```
+src/
+  app/                  routes only (thin files that re-export feature screens)
+  features/
+    home/               HomeScreen, header, skeleton, sections/ (+ registry.tsx)
+    categories/ reorder/ orders/ product/ cart/ search/ persona/
+  components/
+    ui/                 AppText, PressableScale, AddButton, Skeleton, Icon, SectionHeader
+    product/            ProductCard, ProductRail
+    navigation/         FloatingTabBar, CartBar, ScreenHeader
+    splash/             AnimatedSplash
+  data/                 static catalogue, personas, locations, home layouts, images
+  personalization/      buildHomeFeed: layout + location + cart → ordered sections
+  store/                tiny stores for cart and session (user/location)
+  hooks/                haptics, fake loading, countdown
+  theme/                colours, type scale, spacing, radius, shadows, motion
+  types/
+assets/products/        bundled product packshots (Open Food Facts)
+```
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+To add a home section: write the component in `features/home/sections/`, add one `case` in
+`registry.tsx`, and list it in the user layouts in `data/homeLayouts.ts`.
